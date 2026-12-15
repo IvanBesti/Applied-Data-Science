@@ -84,23 +84,86 @@ st.markdown(
 
     [data-baseweb="select"] > div,
     [data-baseweb="input"] > div,
+    [data-baseweb="base-input"],
     [data-baseweb="input"] input,
     [data-baseweb="textarea"] textarea,
     input,
     select {
         background: #ffffff !important;
         color: #172554 !important;
-        border-color: #dbe4ef !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    [data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        min-height: 42px !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    [data-testid="stNumberInput"] [data-testid="stNumberInputContainer"]:focus-within {
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    }
+
+    [data-testid="stNumberInput"] [data-baseweb="input"],
+    [data-testid="stNumberInput"] [data-baseweb="base-input"] {
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
     }
 
     [data-testid="stNumberInput"] button {
         background: #eef4ff !important;
         color: #1d4ed8 !important;
-        border-color: #dbe4ef !important;
+        border: none !important;
+        border-left: 1px solid #dbe4ef !important;
     }
 
-    [data-baseweb="select"] svg {
-        fill: #64748b !important;
+    [data-testid="stNumberInput"] button:hover {
+        background: #dbeafe !important;
+        color: #1e40af !important;
+    }
+
+    [data-testid="stNumberInput"] button svg {
+        fill: #1d4ed8 !important;
+        color: #1d4ed8 !important;
+    }
+
+    [data-testid="stSelectbox"] [data-baseweb="select"] > div {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        min-height: 42px !important;
+        box-shadow: none !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    [data-testid="stSelectbox"] [data-baseweb="select"] > div > div,
+    [data-testid="stSelectbox"] [data-baseweb="select"] div[aria-hidden],
+    [data-testid="stSelectbox"] [data-baseweb="select"] svg {
+        background: transparent !important;
+    }
+
+    [data-testid="stSelectbox"] [data-baseweb="select"] svg {
+        fill: #475569 !important;
+        color: #475569 !important;
+    }
+
+    [data-testid="stTooltipIcon"] svg,
+    [data-testid="stTooltipHoverTarget"] svg,
+    .stTooltipHoverTarget > svg {
+        fill: none !important;
+        stroke: #2563eb !important;
+        color: #2563eb !important;
+    }
+
+    [data-testid="stSelectbox"] [data-baseweb="select"]:focus-within > div {
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
     }
 
     [data-testid="stMarkdownContainer"] p,
@@ -271,10 +334,9 @@ st.markdown(
 
 with st.sidebar:
     st.markdown("### Tampilan")
-    theme_choice = st.radio(
+    theme_choice = st.selectbox(
         "Pilih tema",
         options=["Terang", "Gelap"],
-        horizontal=True,
         key="theme_choice",
         label_visibility="collapsed",
     )
@@ -376,23 +438,29 @@ if is_dark:
     [data-testid="stWidgetLabel"] p, label {
         color: #aab7c8 !important;
     }
-    [data-baseweb="select"] > div, [data-baseweb="input"] > div,
+    [data-baseweb="select"] > div,
+    [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    [data-testid="stNumberInput"] [data-testid="stNumberInputContainer"],
+    [data-testid="stNumberInput"] [data-baseweb="input"],
+    [data-testid="stNumberInput"] [data-baseweb="base-input"],
     [data-testid="stNumberInput"] input {
         background: #1e293b !important;
         color: #f8fafc !important;
+        -webkit-text-fill-color: #f8fafc !important;
         border-color: #40506a !important;
     }
-    [data-testid="stTextInput"] [data-baseweb="input"] > div,
-    [data-testid="stTextInput"] input {
-        background: #1e293b !important;
-        color: #f8fafc !important;
-        border-color: #40506a !important;
-        box-shadow: none !important;
+    [data-testid="stNumberInput"] [data-baseweb="input"],
+    [data-testid="stNumberInput"] [data-baseweb="base-input"] {
+        border: none !important;
     }
     [data-testid="stNumberInput"] button {
         background: #334155 !important;
         color: #dbeafe !important;
         border-color: #40506a !important;
+    }
+    [data-testid="stNumberInput"] button svg {
+        fill: #dbeafe !important;
+        color: #dbeafe !important;
     }
     [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
         color: #aab7c8 !important;
@@ -413,7 +481,17 @@ if is_dark:
     [data-testid="stTable"], [data-testid="stDataFrame"] {
         color: #e2e8f0 !important;
     }
-    [data-testid="stSelectbox"] svg { fill: #cbd5e1 !important; }
+    [data-testid="stSelectbox"] [data-baseweb="select"] svg {
+        fill: #cbd5e1 !important;
+        color: #cbd5e1 !important;
+    }
+    [data-testid="stTooltipIcon"] svg,
+    [data-testid="stTooltipHoverTarget"] svg,
+    .stTooltipHoverTarget > svg {
+        fill: none !important;
+        stroke: #93c5fd !important;
+        color: #93c5fd !important;
+    }
     .stProgress div[role="progressbar"] { background: #334155 !important; }
     </style>
     """
@@ -568,47 +646,51 @@ else:
     [data-testid="stWidgetLabel"] p, label {
         color: #64748b !important;
     }
-    [data-baseweb="select"] > div, [data-baseweb="input"] > div,
+    [data-baseweb="select"] > div,
+    [data-baseweb="input"] > div,
+    [data-baseweb="base-input"],
     [data-testid="stNumberInput"] input {
         background: #ffffff !important;
         color: #172554 !important;
-        border-color: #dbe4ef !important;
+        -webkit-text-fill-color: #172554 !important;
+        border-color: #cbd5e1 !important;
     }
-    [data-testid="stTextInput"] [data-baseweb="input"] > div,
-    [data-testid="stTextInput"] input {
+    [data-testid="stNumberInput"] [data-testid="stNumberInputContainer"] {
         background: #ffffff !important;
-        color: #172554 !important;
-        border-color: #dbe4ef !important;
-        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+    }
+    [data-testid="stNumberInput"] [data-baseweb="input"],
+    [data-testid="stNumberInput"] [data-baseweb="base-input"] {
+        background: #ffffff !important;
+        border: none !important;
     }
     [data-testid="stNumberInput"] button {
         background: #eef4ff !important;
         color: #1d4ed8 !important;
-        border-color: #dbe4ef !important;
+        border-left: 1px solid #dbe4ef !important;
     }
-    [data-testid="stNumberInput"] [data-baseweb="input"] *,
-    [data-testid="stNumberInput"] [data-baseweb="button"] *,
-    [data-testid="stNumberInput"] svg {
+    [data-testid="stNumberInput"] button *,
+    [data-testid="stNumberInput"] button svg {
         background: transparent !important;
         color: #1d4ed8 !important;
         fill: #1d4ed8 !important;
-    }
-    [data-testid="stNumberInput"] [data-baseweb="input"] {
-        background: #ffffff !important;
-        border-right: 1px solid #dbe4ef !important;
     }
     [data-testid="stSelectbox"] [data-baseweb="select"],
     [data-testid="stSelectbox"] [data-baseweb="select"] > div,
     [data-testid="stSelectbox"] [role="combobox"] {
         background: #ffffff !important;
         color: #172554 !important;
-        border-color: #dbe4ef !important;
+        border-color: #cbd5e1 !important;
         box-shadow: none !important;
     }
-    [data-testid="stSelectbox"] [data-baseweb="select"] *,
-    [data-testid="stSelectbox"] [role="combobox"] * {
+    [data-testid="stSelectbox"] [data-baseweb="select"] > div * {
         background: transparent !important;
         color: #172554 !important;
+    }
+    [data-testid="stSelectbox"] [data-baseweb="select"] svg {
+        fill: #475569 !important;
+        color: #475569 !important;
     }
     [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
         color: #64748b !important;
@@ -641,7 +723,14 @@ else:
     [data-testid="stTable"], [data-testid="stDataFrame"] {
         color: #172554 !important;
     }
-    [data-testid="stSelectbox"] svg { fill: #64748b !important; }
+    [data-testid="stSelectbox"] [data-baseweb="select"] svg { fill: #475569 !important; }
+    [data-testid="stTooltipIcon"] svg,
+    [data-testid="stTooltipHoverTarget"] svg,
+    .stTooltipHoverTarget > svg {
+        fill: none !important;
+        stroke: #2563eb !important;
+        color: #2563eb !important;
+    }
     .stProgress div[role="progressbar"] { background: #dbe4ef !important; }
     </style>
     """
@@ -679,19 +768,6 @@ def predict_dropout_probability(values):
     return 1.0 / (1.0 + math.exp(-max(-50.0, min(50.0, score))))
 
 
-def parse_integer(value, fallback):
-    try:
-        return int(str(value).strip())
-    except (TypeError, ValueError):
-        return fallback
-
-
-def parse_float(value, fallback):
-    try:
-        return float(str(value).strip().replace(",", "."))
-    except (TypeError, ValueError):
-        return fallback
-
 st.markdown(
     """
     <div class="hero">
@@ -714,29 +790,29 @@ with st.form("prediction_form"):
         )
         c1, c2, c3 = st.columns(3)
         with c1:
-            age_input = st.text_input(
+            age_input = st.number_input(
                 "Usia saat masuk",
-                value=str(int(defaults["Age_at_enrollment"])),
+                min_value=15,
+                max_value=80,
+                value=int(defaults["Age_at_enrollment"]),
+                step=1,
                 help="Usia dapat membantu melihat konteks personal, tetapi bukan faktor utama keputusan model.",
             )
         with c2:
-            scholarship_choice = st.radio(
+            scholarship_choice = st.selectbox(
                 "Penerima beasiswa",
                 ["Tidak", "Ya"],
-                horizontal=True,
                 help="Beasiswa dapat menjadi penanda dukungan finansial yang membantu keberlanjutan studi.",
             )
         with c3:
-            tuition_choice = st.radio(
+            tuition_choice = st.selectbox(
                 "Uang kuliah lunas",
                 ["Ya", "Tidak"],
-                horizontal=True,
                 help="Status pembayaran memiliki hubungan kuat dengan risiko dropout pada data historis.",
             )
-            debtor_choice = st.radio(
+            debtor_choice = st.selectbox(
                 "Memiliki tunggakan",
                 ["Tidak", "Ya"],
-                horizontal=True,
                 help="Tunggakan menandai hambatan administratif atau finansial yang perlu ditangani.",
             )
         st.markdown("</div>", unsafe_allow_html=True)
@@ -750,41 +826,61 @@ with st.form("prediction_form"):
         sem1, sem2 = st.columns(2)
         with sem1:
             st.caption("Semester 1")
-            semester1_enrolled_input = st.text_input(
+            semester1_enrolled_input = st.number_input(
                 "Jumlah SKS diambil",
+                min_value=0,
+                max_value=30,
                 value=int(defaults["Curricular_units_1st_sem_enrolled"]),
+                step=1,
                 key="sem1_enrolled_input",
                 help="Jumlah mata kuliah/SKS yang diambil pada semester 1.",
             )
-            semester1_approved_input = st.text_input(
+            semester1_approved_input = st.number_input(
                 "Jumlah SKS lulus",
-                value=str(int(defaults["Curricular_units_1st_sem_approved"])),
+                min_value=0,
+                max_value=30,
+                value=int(defaults["Curricular_units_1st_sem_approved"]),
+                step=1,
                 key="sem1_approved_input",
                 help="Semakin banyak mata kuliah lulus, semakin kuat sinyal kelangsungan studi.",
             )
-            semester1_grade_input = st.text_input(
+            semester1_grade_input = st.number_input(
                 "Rata-rata nilai",
-                value=str(round(float(defaults["Curricular_units_1st_sem_grade"]), 2)),
+                min_value=0.0,
+                max_value=20.0,
+                value=round(float(defaults["Curricular_units_1st_sem_grade"]), 2),
+                step=0.1,
+                format="%.2f",
                 key="sem1_grade_input",
                 help="Rata-rata nilai semester 1 digunakan untuk membaca konsistensi akademik.",
             )
         with sem2:
             st.caption("Semester 2")
-            semester2_enrolled_input = st.text_input(
-                "Jumlah SKS diambil ",
-                value=str(int(defaults["Curricular_units_2nd_sem_enrolled"])),
+            semester2_enrolled_input = st.number_input(
+                "Jumlah SKS diambil",
+                min_value=0,
+                max_value=30,
+                value=int(defaults["Curricular_units_2nd_sem_enrolled"]),
+                step=1,
                 key="sem2_enrolled_input",
                 help="Jumlah mata kuliah/SKS yang diambil pada semester 2.",
             )
-            semester2_approved_input = st.text_input(
-                "Jumlah SKS lulus ",
-                value=str(int(defaults["Curricular_units_2nd_sem_approved"])),
+            semester2_approved_input = st.number_input(
+                "Jumlah SKS lulus",
+                min_value=0,
+                max_value=30,
+                value=int(defaults["Curricular_units_2nd_sem_approved"]),
+                step=1,
                 key="sem2_approved_input",
                 help="Performa semester 2 merupakan salah satu indikator paling berpengaruh.",
             )
-            semester2_grade_input = st.text_input(
-                "Rata-rata nilai ",
-                value=str(round(float(defaults["Curricular_units_2nd_sem_grade"]), 2)),
+            semester2_grade_input = st.number_input(
+                "Rata-rata nilai",
+                min_value=0.0,
+                max_value=20.0,
+                value=round(float(defaults["Curricular_units_2nd_sem_grade"]), 2),
+                step=0.1,
+                format="%.2f",
                 key="sem2_grade_input",
                 help="Rata-rata nilai yang rendah dapat menjadi sinyal kebutuhan pendampingan.",
             )
@@ -799,10 +895,9 @@ with st.form("prediction_form"):
             '<div class="section-subtitle">Ubah skenario untuk memperkirakan dampak pendampingan</div>',
             unsafe_allow_html=True,
         )
-        scenario_choice = st.radio(
+        scenario_choice = st.selectbox(
             "Skenario status pembayaran",
             ["Tetap pada kondisi awal", "Asumsikan lunas"],
-            horizontal=True,
             help="Simulasikan dampak pembayaran lunas tanpa mengubah data akademik siswa.",
         )
         st.markdown(
@@ -820,16 +915,16 @@ with st.form("prediction_form"):
         )
 
 if predict_button:
-    age = parse_integer(age_input, int(defaults["Age_at_enrollment"]))
+    age = int(age_input)
     scholarship = 1 if scholarship_choice == "Ya" else 0
     tuition_paid = 1 if tuition_choice == "Ya" else 0
     debtor = 1 if debtor_choice == "Ya" else 0
-    semester1_enrolled = max(0, min(30, parse_integer(semester1_enrolled_input, int(defaults["Curricular_units_1st_sem_enrolled"]))))
-    semester1_approved = max(0, min(30, parse_integer(semester1_approved_input, int(defaults["Curricular_units_1st_sem_approved"]))))
-    semester1_grade = max(0.0, min(20.0, parse_float(semester1_grade_input, float(defaults["Curricular_units_1st_sem_grade"]))))
-    semester2_enrolled = max(0, min(30, parse_integer(semester2_enrolled_input, int(defaults["Curricular_units_2nd_sem_enrolled"]))))
-    semester2_approved = max(0, min(30, parse_integer(semester2_approved_input, int(defaults["Curricular_units_2nd_sem_approved"]))))
-    semester2_grade = max(0.0, min(20.0, parse_float(semester2_grade_input, float(defaults["Curricular_units_2nd_sem_grade"]))))
+    semester1_enrolled = int(semester1_enrolled_input)
+    semester1_approved = int(semester1_approved_input)
+    semester1_grade = float(semester1_grade_input)
+    semester2_enrolled = int(semester2_enrolled_input)
+    semester2_approved = int(semester2_approved_input)
+    semester2_grade = float(semester2_grade_input)
 
     invalid_semester1 = semester1_approved > semester1_enrolled
     invalid_semester2 = semester2_approved > semester2_enrolled
