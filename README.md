@@ -66,6 +66,12 @@ Jika paket belum tersedia, pasang terlebih dahulu:
 python3 -m pip install -r requirements.txt
 ```
 
+## Business Dashboard
+
+Dashboard Looker Studio untuk memantau distribusi status siswa, performa akademik, dan faktor administrasi dapat diakses melalui:
+
+**[Looker Studio - Dashboard Jaya Jaya Institut](https://datastudio.google.com/reporting/5462f82b-138f-431e-b9f6-0db349c9d0ff)**
+
 ## Prototype Machine Learning
 
 Prototype yang sudah dideploy dapat diakses melalui:
