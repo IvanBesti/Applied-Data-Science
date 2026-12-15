@@ -572,6 +572,30 @@ else:
         color: #1d4ed8 !important;
         border-color: #dbe4ef !important;
     }
+    [data-testid="stNumberInput"] [data-baseweb="input"] *,
+    [data-testid="stNumberInput"] [data-baseweb="button"] *,
+    [data-testid="stNumberInput"] svg {
+        background: transparent !important;
+        color: #1d4ed8 !important;
+        fill: #1d4ed8 !important;
+    }
+    [data-testid="stNumberInput"] [data-baseweb="input"] {
+        background: #ffffff !important;
+        border-right: 1px solid #dbe4ef !important;
+    }
+    [data-testid="stSelectbox"] [data-baseweb="select"],
+    [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    [data-testid="stSelectbox"] [role="combobox"] {
+        background: #ffffff !important;
+        color: #172554 !important;
+        border-color: #dbe4ef !important;
+        box-shadow: none !important;
+    }
+    [data-testid="stSelectbox"] [data-baseweb="select"] *,
+    [data-testid="stSelectbox"] [role="combobox"] * {
+        background: transparent !important;
+        color: #172554 !important;
+    }
     [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
         color: #64748b !important;
     }
