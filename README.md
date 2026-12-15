@@ -33,8 +33,13 @@ File lokal yang digunakan:
 - `data.csv`: dataset 4.424 baris dan 37 kolom.
 - `dashboard_ready_student_performance.csv`: dataset hasil olah yang siap diunggah ke Looker Studio, satu baris per siswa dengan label dan metrik dashboard.
 - `notebook.ipynb`: seluruh proses data science dari persiapan sampai evaluasi.
-- `app.py`: dashboard dan aplikasi prediksi.
-- `model/dropout_model.joblib`: model yang diekspor untuk deployment.
+- `app.py`: prototype prediksi Streamlit.
+- `model/dropout_model.joblib`: model scikit-learn hasil pelatihan.
+- `model/dropout_model.json`: parameter model portabel untuk deployment Streamlit Community Cloud.
+- `Ivan-Jaelani-Besti_dicoding-dashboard.png`: screenshot dashboard Looker Studio.
+- `Ivan-Jaelani-Besti_dicoding-video.mp4`: video penjelasan dashboard, machine learning, dan conclusion.
+- `requirements.txt`: dependency minimum untuk menjalankan prototype.
+- `runtime.txt`: versi runtime Python untuk deployment.
 
 ## Setup Environment
 
@@ -71,6 +76,12 @@ python3 -m pip install -r requirements.txt
 Dashboard Looker Studio untuk memantau distribusi status siswa, performa akademik, dan faktor administrasi dapat diakses melalui:
 
 **[Looker Studio - Dashboard Jaya Jaya Institut](https://datastudio.google.com/reporting/5462f82b-138f-431e-b9f6-0db349c9d0ff)**
+
+Screenshot dashboard tersedia pada:
+
+- `Ivan-Jaelani-Besti_dicoding-dashboard.png`
+
+Dashboard wajib ditinjau oleh pengguna dengan akses publik/viewer. Visualisasi mencakup distribusi status siswa, performa akademik, status pembayaran, beasiswa, tunggakan, dan kelompok risiko. Angka pada dashboard merupakan pola historis dataset dan bukan kepastian penyebab dropout.
 
 ## Prototype Machine Learning
 
