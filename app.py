@@ -1,12 +1,12 @@
 from pathlib import Path
+import math
 
-import joblib
 import pandas as pd
 import streamlit as st
 
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "model" / "dropout_model.joblib"
+MODEL_PATH = BASE_DIR / "model" / "dropout_model.json"
 
 st.set_page_config(
     page_title="Prediksi Dropout Siswa",
@@ -613,7 +613,10 @@ st.markdown(dynamic_css, unsafe_allow_html=True)
 
 @st.cache_resource
 def load_model():
-    return joblib.load(MODEL_PATH)
+    import json
+
+    with MODEL_PATH.open("r", encoding="utf-8") as model_file:
+        return json.load(model_file)
 
 
 if not MODEL_PATH.exists():
@@ -621,9 +624,21 @@ if not MODEL_PATH.exists():
     st.stop()
 
 bundle = load_model()
-model = bundle["model"]
 feature_columns = bundle["feature_columns"]
 defaults = bundle["defaults"]
+
+
+def predict_dropout_probability(values):
+    score = float(bundle["intercept"])
+    for index, feature_name in enumerate(feature_columns):
+        raw_value = float(values.get(feature_name, defaults.get(feature_name, 0)))
+        if raw_value is None:
+            raw_value = float(bundle["imputer_medians"][index])
+        standardized_value = (
+            raw_value - float(bundle["scaler_mean"][index])
+        ) / float(bundle["scaler_scale"][index])
+        score += standardized_value * float(bundle["coefficients"][index])
+    return 1.0 / (1.0 + math.exp(-max(-50.0, min(50.0, score))))
 
 st.markdown(
     """
@@ -779,25 +794,27 @@ if predict_button:
         )
         st.stop()
 
-    input_data = pd.DataFrame([defaults], columns=feature_columns)
-    input_data.loc[0, "Age_at_enrollment"] = age
-    input_data.loc[0, "Tuition_fees_up_to_date"] = tuition_paid
-    input_data.loc[0, "Debtor"] = debtor
-    input_data.loc[0, "Curricular_units_1st_sem_approved"] = semester1_approved
-    input_data.loc[0, "Curricular_units_1st_sem_grade"] = semester1_grade
-    input_data.loc[0, "Curricular_units_1st_sem_enrolled"] = semester1_enrolled
-    input_data.loc[0, "Curricular_units_2nd_sem_approved"] = semester2_approved
-    input_data.loc[0, "Curricular_units_2nd_sem_grade"] = semester2_grade
-    input_data.loc[0, "Curricular_units_2nd_sem_enrolled"] = semester2_enrolled
-    input_data.loc[0, "Scholarship_holder"] = scholarship
+    input_values = dict(defaults)
+    input_values.update({
+        "Age_at_enrollment": age,
+        "Tuition_fees_up_to_date": tuition_paid,
+        "Debtor": debtor,
+        "Curricular_units_1st_sem_approved": semester1_approved,
+        "Curricular_units_1st_sem_grade": semester1_grade,
+        "Curricular_units_1st_sem_enrolled": semester1_enrolled,
+        "Curricular_units_2nd_sem_approved": semester2_approved,
+        "Curricular_units_2nd_sem_grade": semester2_grade,
+        "Curricular_units_2nd_sem_enrolled": semester2_enrolled,
+        "Scholarship_holder": scholarship,
+    })
 
-    probability = float(model.predict_proba(input_data)[0, 1])
+    probability = predict_dropout_probability(input_values)
 
-    scenario_data = input_data.copy()
-    scenario_data.loc[0, "Tuition_fees_up_to_date"] = (
+    scenario_values = dict(input_values)
+    scenario_values["Tuition_fees_up_to_date"] = (
         tuition_paid if scenario_tuition == "current" else 1
     )
-    scenario_probability = float(model.predict_proba(scenario_data)[0, 1])
+    scenario_probability = predict_dropout_probability(scenario_values)
     risk_change = scenario_probability - probability
 
     if probability >= 0.6:
