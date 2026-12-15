@@ -54,23 +54,26 @@ Gunakan kernel Python 3, lalu jalankan seluruh cell secara berurutan. Evaluation
 ## Menjalankan Dashboard
 
 ```bash
-streamlit run app.py
+cd a590_proyek_akhir
+python3 -m streamlit run app.py
 ```
 
-Dashboard menyediakan:
+Gunakan perintah `python3 -m streamlit` jika terminal menampilkan `command not found: streamlit`. Bentuk ini memastikan Streamlit dijalankan dari environment Python tempat paket dipasang.
 
-- ringkasan jumlah siswa dan tingkat dropout;
-- distribusi status dan kondisi pembayaran;
-- form prediksi risiko siswa;
-- faktor utama yang berpengaruh;
-- simulasi dampak pembayaran dan peningkatan kelulusan mata kuliah.
+Jika paket belum tersedia, pasang terlebih dahulu:
 
-## Business Dashboard
+```bash
+python3 -m pip install -r requirements.txt
+```
 
-Dashboard dibagi menjadi dua tab:
+## Prototype Machine Learning
 
-1. **Business Dashboard** untuk memantau status siswa, tingkat dropout, dan ringkasan akademik.
-2. **Prediksi Siswa** untuk menghitung probabilitas dropout berdasarkan data siswa dan membandingkan skenario intervensi.
+Prototype Streamlit berfokus pada satu alur penggunaan:
+
+1. Pengguna memasukkan profil dan kondisi administrasi siswa.
+2. Pengguna mengisi performa akademik semester 1 dan semester 2.
+3. Pengguna menekan **Analisis Risiko Siswa**.
+4. Prototype menampilkan level risiko, probabilitas dropout, ringkasan kondisi, dan faktor paling berpengaruh.
 
 Deploy aplikasi ini ke Streamlit Community Cloud dengan `app.py` sebagai entry point dan `requirements.txt` sebagai dependency file.
 
