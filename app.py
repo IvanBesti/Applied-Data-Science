@@ -382,6 +382,13 @@ if is_dark:
         color: #f8fafc !important;
         border-color: #40506a !important;
     }
+    [data-testid="stTextInput"] [data-baseweb="input"] > div,
+    [data-testid="stTextInput"] input {
+        background: #1e293b !important;
+        color: #f8fafc !important;
+        border-color: #40506a !important;
+        box-shadow: none !important;
+    }
     [data-testid="stNumberInput"] button {
         background: #334155 !important;
         color: #dbeafe !important;
@@ -567,6 +574,13 @@ else:
         color: #172554 !important;
         border-color: #dbe4ef !important;
     }
+    [data-testid="stTextInput"] [data-baseweb="input"] > div,
+    [data-testid="stTextInput"] input {
+        background: #ffffff !important;
+        color: #172554 !important;
+        border-color: #dbe4ef !important;
+        box-shadow: none !important;
+    }
     [data-testid="stNumberInput"] button {
         background: #eef4ff !important;
         color: #1d4ed8 !important;
@@ -664,6 +678,20 @@ def predict_dropout_probability(values):
         score += standardized_value * float(bundle["coefficients"][index])
     return 1.0 / (1.0 + math.exp(-max(-50.0, min(50.0, score))))
 
+
+def parse_integer(value, fallback):
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return fallback
+
+
+def parse_float(value, fallback):
+    try:
+        return float(str(value).strip().replace(",", "."))
+    except (TypeError, ValueError):
+        return fallback
+
 st.markdown(
     """
     <div class="hero">
@@ -686,31 +714,29 @@ with st.form("prediction_form"):
         )
         c1, c2, c3 = st.columns(3)
         with c1:
-            age = st.number_input(
+            age_input = st.text_input(
                 "Usia saat masuk",
-                min_value=15,
-                max_value=70,
-                value=int(defaults["Age_at_enrollment"]),
+                value=str(int(defaults["Age_at_enrollment"])),
                 help="Usia dapat membantu melihat konteks personal, tetapi bukan faktor utama keputusan model.",
             )
         with c2:
-            scholarship = st.selectbox(
+            scholarship_choice = st.radio(
                 "Penerima beasiswa",
-                [0, 1],
-                format_func=lambda value: "Tidak" if value == 0 else "Ya",
+                ["Tidak", "Ya"],
+                horizontal=True,
                 help="Beasiswa dapat menjadi penanda dukungan finansial yang membantu keberlanjutan studi.",
             )
         with c3:
-            tuition_paid = st.selectbox(
+            tuition_choice = st.radio(
                 "Uang kuliah lunas",
-                [1, 0],
-                format_func=lambda value: "Ya" if value == 1 else "Tidak",
+                ["Ya", "Tidak"],
+                horizontal=True,
                 help="Status pembayaran memiliki hubungan kuat dengan risiko dropout pada data historis.",
             )
-            debtor = st.selectbox(
+            debtor_choice = st.radio(
                 "Memiliki tunggakan",
-                [0, 1],
-                format_func=lambda value: "Tidak" if value == 0 else "Ya",
+                ["Tidak", "Ya"],
+                horizontal=True,
                 help="Tunggakan menandai hambatan administratif atau finansial yang perlu ditangani.",
             )
         st.markdown("</div>", unsafe_allow_html=True)
@@ -724,57 +750,42 @@ with st.form("prediction_form"):
         sem1, sem2 = st.columns(2)
         with sem1:
             st.caption("Semester 1")
-            semester1_enrolled = st.number_input(
+            semester1_enrolled_input = st.text_input(
                 "Jumlah SKS diambil",
-                min_value=0,
-                max_value=30,
                 value=int(defaults["Curricular_units_1st_sem_enrolled"]),
+                key="sem1_enrolled_input",
                 help="Jumlah mata kuliah/SKS yang diambil pada semester 1.",
             )
-            semester1_approved = st.number_input(
+            semester1_approved_input = st.text_input(
                 "Jumlah SKS lulus",
-                min_value=0,
-                max_value=semester1_enrolled,
-                value=min(
-                    int(defaults["Curricular_units_1st_sem_approved"]),
-                    semester1_enrolled,
-                ),
+                value=str(int(defaults["Curricular_units_1st_sem_approved"])),
+                key="sem1_approved_input",
                 help="Semakin banyak mata kuliah lulus, semakin kuat sinyal kelangsungan studi.",
             )
-            semester1_grade = st.number_input(
+            semester1_grade_input = st.text_input(
                 "Rata-rata nilai",
-                min_value=0.0,
-                max_value=20.0,
-                value=float(defaults["Curricular_units_1st_sem_grade"]),
+                value=str(round(float(defaults["Curricular_units_1st_sem_grade"]), 2)),
+                key="sem1_grade_input",
                 help="Rata-rata nilai semester 1 digunakan untuk membaca konsistensi akademik.",
             )
         with sem2:
             st.caption("Semester 2")
-            semester2_enrolled = st.number_input(
+            semester2_enrolled_input = st.text_input(
                 "Jumlah SKS diambil ",
-                min_value=0,
-                max_value=30,
-                value=int(defaults["Curricular_units_2nd_sem_enrolled"]),
-                key="sem2_enrolled",
+                value=str(int(defaults["Curricular_units_2nd_sem_enrolled"])),
+                key="sem2_enrolled_input",
                 help="Jumlah mata kuliah/SKS yang diambil pada semester 2.",
             )
-            semester2_approved = st.number_input(
+            semester2_approved_input = st.text_input(
                 "Jumlah SKS lulus ",
-                min_value=0,
-                max_value=semester2_enrolled,
-                value=min(
-                    int(defaults["Curricular_units_2nd_sem_approved"]),
-                    semester2_enrolled,
-                ),
-                key="sem2_approved",
+                value=str(int(defaults["Curricular_units_2nd_sem_approved"])),
+                key="sem2_approved_input",
                 help="Performa semester 2 merupakan salah satu indikator paling berpengaruh.",
             )
-            semester2_grade = st.number_input(
+            semester2_grade_input = st.text_input(
                 "Rata-rata nilai ",
-                min_value=0.0,
-                max_value=20.0,
-                value=float(defaults["Curricular_units_2nd_sem_grade"]),
-                key="sem2_grade",
+                value=str(round(float(defaults["Curricular_units_2nd_sem_grade"]), 2)),
+                key="sem2_grade_input",
                 help="Rata-rata nilai yang rendah dapat menjadi sinyal kebutuhan pendampingan.",
             )
         st.markdown("</div>", unsafe_allow_html=True)
@@ -788,11 +799,10 @@ with st.form("prediction_form"):
             '<div class="section-subtitle">Ubah skenario untuk memperkirakan dampak pendampingan</div>',
             unsafe_allow_html=True,
         )
-        scenario_tuition = st.selectbox(
+        scenario_choice = st.radio(
             "Skenario status pembayaran",
-            ["current", "paid"],
-            format_func=lambda value: "Tetap pada kondisi awal" if value == "current" else "Asumsikan lunas",
-            key="scenario_tuition",
+            ["Tetap pada kondisi awal", "Asumsikan lunas"],
+            horizontal=True,
             help="Simulasikan dampak pembayaran lunas tanpa mengubah data akademik siswa.",
         )
         st.markdown(
@@ -810,6 +820,17 @@ with st.form("prediction_form"):
         )
 
 if predict_button:
+    age = parse_integer(age_input, int(defaults["Age_at_enrollment"]))
+    scholarship = 1 if scholarship_choice == "Ya" else 0
+    tuition_paid = 1 if tuition_choice == "Ya" else 0
+    debtor = 1 if debtor_choice == "Ya" else 0
+    semester1_enrolled = max(0, min(30, parse_integer(semester1_enrolled_input, int(defaults["Curricular_units_1st_sem_enrolled"]))))
+    semester1_approved = max(0, min(30, parse_integer(semester1_approved_input, int(defaults["Curricular_units_1st_sem_approved"]))))
+    semester1_grade = max(0.0, min(20.0, parse_float(semester1_grade_input, float(defaults["Curricular_units_1st_sem_grade"]))))
+    semester2_enrolled = max(0, min(30, parse_integer(semester2_enrolled_input, int(defaults["Curricular_units_2nd_sem_enrolled"]))))
+    semester2_approved = max(0, min(30, parse_integer(semester2_approved_input, int(defaults["Curricular_units_2nd_sem_approved"]))))
+    semester2_grade = max(0.0, min(20.0, parse_float(semester2_grade_input, float(defaults["Curricular_units_2nd_sem_grade"]))))
+
     invalid_semester1 = semester1_approved > semester1_enrolled
     invalid_semester2 = semester2_approved > semester2_enrolled
     if invalid_semester1 or invalid_semester2:
@@ -836,7 +857,7 @@ if predict_button:
 
     scenario_values = dict(input_values)
     scenario_values["Tuition_fees_up_to_date"] = (
-        tuition_paid if scenario_tuition == "current" else 1
+        tuition_paid if scenario_choice == "Tetap pada kondisi awal" else 1
     )
     scenario_probability = predict_dropout_probability(scenario_values)
     risk_change = scenario_probability - probability
