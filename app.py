@@ -116,21 +116,28 @@ st.markdown(
         background: #ffffff !important;
     }
 
-    [data-testid="stNumberInput"] button {
+    [data-testid="stNumberInputContainer"] button {
         background: #eef4ff !important;
         color: #1d4ed8 !important;
         border: none !important;
         border-left: 1px solid #dbe4ef !important;
     }
 
-    [data-testid="stNumberInput"] button:hover {
+    [data-testid="stNumberInputContainer"] button:hover {
         background: #dbeafe !important;
         color: #1e40af !important;
     }
 
-    [data-testid="stNumberInput"] button svg {
+    [data-testid="stNumberInputContainer"] button svg {
         fill: #1d4ed8 !important;
         color: #1d4ed8 !important;
+    }
+
+    [data-testid="stTooltipIcon"] button,
+    [data-testid="stTooltipHoverTarget"] {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
     }
 
     [data-testid="stSelectbox"] [data-baseweb="select"] > div {
@@ -453,12 +460,12 @@ if is_dark:
     [data-testid="stNumberInput"] [data-baseweb="base-input"] {
         border: none !important;
     }
-    [data-testid="stNumberInput"] button {
+    [data-testid="stNumberInputContainer"] button {
         background: #334155 !important;
         color: #dbeafe !important;
         border-color: #40506a !important;
     }
-    [data-testid="stNumberInput"] button svg {
+    [data-testid="stNumberInputContainer"] button svg {
         fill: #dbeafe !important;
         color: #dbeafe !important;
     }
@@ -665,13 +672,13 @@ else:
         background: #ffffff !important;
         border: none !important;
     }
-    [data-testid="stNumberInput"] button {
+    [data-testid="stNumberInputContainer"] button {
         background: #eef4ff !important;
         color: #1d4ed8 !important;
         border-left: 1px solid #dbe4ef !important;
     }
-    [data-testid="stNumberInput"] button *,
-    [data-testid="stNumberInput"] button svg {
+    [data-testid="stNumberInputContainer"] button *,
+    [data-testid="stNumberInputContainer"] button svg {
         background: transparent !important;
         color: #1d4ed8 !important;
         fill: #1d4ed8 !important;
