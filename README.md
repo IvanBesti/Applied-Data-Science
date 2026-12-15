@@ -68,6 +68,10 @@ python3 -m pip install -r requirements.txt
 
 ## Prototype Machine Learning
 
+Prototype yang sudah dideploy dapat diakses melalui:
+
+**[Streamlit - Prediksi Risiko Dropout Siswa](https://applied-data-science-kvtwfzka7ehhabcx5u57af.streamlit.app/)**
+
 Prototype Streamlit berfokus pada satu alur penggunaan:
 
 1. Pengguna memasukkan profil dan kondisi administrasi siswa.
