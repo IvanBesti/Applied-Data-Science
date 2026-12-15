@@ -38,7 +38,7 @@ File lokal yang digunakan:
 - `model/dropout_model.json`: parameter model portabel untuk deployment Streamlit Community Cloud.
 - `Ivan-Jaelani-Besti_dicoding-dashboard.png`: screenshot dashboard Looker Studio.
 - `Ivan-Jaelani-Besti_dicoding-video.mp4`: video penjelasan dashboard, machine learning, dan conclusion.
-- `requirements.txt`: dependency minimum untuk menjalankan prototype.
+- `requirements.txt`: dependency lengkap untuk menjalankan seluruh notebook dan prototype Streamlit.
 - `runtime.txt`: versi runtime Python untuk deployment.
 
 ## Setup Environment
@@ -70,6 +70,8 @@ Jika paket belum tersedia, pasang terlebih dahulu:
 ```bash
 python3 -m pip install -r requirements.txt
 ```
+
+`requirements.txt` mencakup dependency untuk menjalankan prototype dan seluruh proses notebook, termasuk Streamlit, Pandas, NumPy, Matplotlib, Seaborn, SciPy, Scikit-learn, Joblib, serta Jupyter/Notebook. Prototype di Streamlit Community Cloud menggunakan artifact `model/dropout_model.json`, sehingga tidak memuat atau meng-unpickle model `.joblib` yang rentan terhadap perbedaan versi library.
 
 ## Business Dashboard
 
