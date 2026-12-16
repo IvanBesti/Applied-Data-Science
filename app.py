@@ -482,6 +482,11 @@ if is_dark:
         background: #334155 !important;
         color: #ffffff !important;
     }
+    [data-baseweb="menu"] [role="option"]:hover *,
+    [data-baseweb="menu"] [aria-selected="true"] * {
+        background: transparent !important;
+        color: #ffffff !important;
+    }
     .stButton > button, [data-testid="stFormSubmitButton"] > button {
         color: #ffffff !important;
     }
@@ -710,6 +715,11 @@ else:
     [data-baseweb="menu"] [role="option"]:hover,
     [data-baseweb="menu"] [aria-selected="true"] {
         background: #eef4ff !important;
+        color: #1d4ed8 !important;
+    }
+    [data-baseweb="menu"] [role="option"]:hover *,
+    [data-baseweb="menu"] [aria-selected="true"] * {
+        background: transparent !important;
         color: #1d4ed8 !important;
     }
     .stButton > button, [data-testid="stFormSubmitButton"] > button {
