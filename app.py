@@ -1,12 +1,12 @@
 from pathlib import Path
-import math
 
+import joblib
 import pandas as pd
 import streamlit as st
 
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "model" / "dropout_model.json"
+MODEL_PATH = BASE_DIR / "model" / "dropout_pipeline.joblib"
 
 st.set_page_config(
     page_title="Prediksi Dropout Siswa",
@@ -747,10 +747,7 @@ st.markdown(dynamic_css, unsafe_allow_html=True)
 
 @st.cache_resource
 def load_model():
-    import json
-
-    with MODEL_PATH.open("r", encoding="utf-8") as model_file:
-        return json.load(model_file)
+    return joblib.load(MODEL_PATH)
 
 
 if not MODEL_PATH.exists():
@@ -758,21 +755,36 @@ if not MODEL_PATH.exists():
     st.stop()
 
 bundle = load_model()
+pipeline = bundle["pipeline"]
 feature_columns = bundle["feature_columns"]
+course_map = {int(k): v for k, v in bundle["course_map"].items()}
 defaults = bundle["defaults"]
+risk_bands = bundle.get("risk_bands", {"medium": 0.40, "high": 0.60})
+medium_threshold = float(risk_bands.get("medium", 0.40))
+high_threshold = float(risk_bands.get("high", 0.60))
+
+course_options = sorted(course_map.keys(), key=lambda code: course_map[code])
+default_course = int(defaults.get("Course", course_options[0]))
+default_course_index = course_options.index(default_course) if default_course in course_options else 0
+
+FEATURE_LABELS = {
+    "Course": "Program Studi",
+    "Scholarship_holder": "Penerima Beasiswa",
+    "Tuition_fees_up_to_date": "Status Pembayaran UKT",
+    "Debtor": "Status Tunggakan",
+    "Age_at_enrollment": "Usia Saat Masuk",
+    "Curricular_units_1st_sem_enrolled": "SKS Diambil Semester 1",
+    "Curricular_units_1st_sem_approved": "SKS Lulus Semester 1",
+    "Curricular_units_1st_sem_grade": "Rata-rata Nilai Semester 1",
+    "Curricular_units_2nd_sem_enrolled": "SKS Diambil Semester 2",
+    "Curricular_units_2nd_sem_approved": "SKS Lulus Semester 2",
+    "Curricular_units_2nd_sem_grade": "Rata-rata Nilai Semester 2",
+}
 
 
 def predict_dropout_probability(values):
-    score = float(bundle["intercept"])
-    for index, feature_name in enumerate(feature_columns):
-        raw_value = float(values.get(feature_name, defaults.get(feature_name, 0)))
-        if raw_value is None:
-            raw_value = float(bundle["imputer_medians"][index])
-        standardized_value = (
-            raw_value - float(bundle["scaler_mean"][index])
-        ) / float(bundle["scaler_scale"][index])
-        score += standardized_value * float(bundle["coefficients"][index])
-    return 1.0 / (1.0 + math.exp(-max(-50.0, min(50.0, score))))
+    input_df = pd.DataFrame([{col: values[col] for col in feature_columns}])
+    return float(pipeline.predict_proba(input_df)[0, 1])
 
 
 st.markdown(
@@ -794,6 +806,13 @@ with st.form("prediction_form"):
             '<div class="section-title">Profil Siswa</div>'
             '<div class="section-subtitle">Informasi dasar dan kondisi administrasi</div>',
             unsafe_allow_html=True,
+        )
+        course_code = st.selectbox(
+            "Program studi",
+            options=course_options,
+            index=default_course_index,
+            format_func=lambda code: course_map.get(code, str(code)),
+            help="Program studi di-encode dengan OneHotEncoder pada pipeline model karena setiap prodi memiliki karakteristik beban studi dan tingkat dropout berbeda.",
         )
         c1, c2, c3 = st.columns(3)
         with c1:
@@ -941,19 +960,19 @@ if predict_button:
         )
         st.stop()
 
-    input_values = dict(defaults)
-    input_values.update({
-        "Age_at_enrollment": age,
+    input_values = {
+        "Course": int(course_code),
+        "Scholarship_holder": scholarship,
         "Tuition_fees_up_to_date": tuition_paid,
         "Debtor": debtor,
+        "Age_at_enrollment": age,
+        "Curricular_units_1st_sem_enrolled": semester1_enrolled,
         "Curricular_units_1st_sem_approved": semester1_approved,
         "Curricular_units_1st_sem_grade": semester1_grade,
-        "Curricular_units_1st_sem_enrolled": semester1_enrolled,
+        "Curricular_units_2nd_sem_enrolled": semester2_enrolled,
         "Curricular_units_2nd_sem_approved": semester2_approved,
         "Curricular_units_2nd_sem_grade": semester2_grade,
-        "Curricular_units_2nd_sem_enrolled": semester2_enrolled,
-        "Scholarship_holder": scholarship,
-    })
+    }
 
     probability = predict_dropout_probability(input_values)
 
@@ -964,11 +983,11 @@ if predict_button:
     scenario_probability = predict_dropout_probability(scenario_values)
     risk_change = scenario_probability - probability
 
-    if probability >= 0.6:
+    if probability >= high_threshold:
         risk_label = "Risiko Tinggi"
         risk_class = "risk-high"
         recommendation = "Segera jadwalkan pendampingan akademik dan evaluasi kondisi pembayaran."
-    elif probability >= 0.4:
+    elif probability >= medium_threshold:
         risk_label = "Risiko Sedang"
         risk_class = "risk-medium"
         recommendation = "Lakukan pemantauan berkala serta diskusi preventif dengan dosen pembimbing."
@@ -1012,12 +1031,12 @@ if predict_button:
         st.markdown('<div class="section-title" style="margin-top:18px;">Faktor Paling Berpengaruh</div>', unsafe_allow_html=True)
         importance = bundle.get("feature_importance", {})
         if importance:
-            top = pd.Series(importance).sort_values(ascending=False).head(8)
-            top.index = top.index.str.replace("_", " ")
-            for factor_name, factor_value in top.head(5).items():
-                display_name = factor_name.replace("Curricular units", "SKS").replace("curricular units", "SKS")
-                st.write(display_name.title())
-                st.progress(min(max(float(factor_value) / float(top.max()), 0.0), 1.0))
+            top = pd.Series(importance).sort_values(ascending=False).head(5)
+            max_imp = float(top.max()) if float(top.max()) > 0 else 1.0
+            for factor_name, factor_value in top.items():
+                display_name = FEATURE_LABELS.get(factor_name, factor_name.replace("_", " ").title())
+                st.write(display_name)
+                st.progress(min(max(float(factor_value) / max_imp, 0.0), 1.0))
 
         st.markdown('<div class="section-title" style="margin-top:18px;">Mengapa Skor Ini Didapat?</div>', unsafe_allow_html=True)
         reasons = []
