@@ -8,7 +8,7 @@ Jaya Jaya Institut merupakan salah satu institusi pendidikan tinggi yang telah b
 
 1. Seberapa besar proporsi siswa yang mengalami *dropout* dibandingkan siswa yang lulus (*graduate*) dan masih aktif (*enrolled*) di Jaya Jaya Institut?
 2. Faktor akademik, finansial, demografi, dan program studi apa saja yang paling berkaitan dengan tingginya risiko *dropout*?
-3. Bagaimana institusi dapat memonitor performa siswa dan tren *dropout* secara berkala melalui dashboard interaktif?
+3. Bagaimana institusi dapat memonitor performa siswa dan kondisi *dropout* secara berkala melalui dashboard interaktif?
 4. Bagaimana institusi dapat mengidentifikasi siswa aktif (*enrolled*) yang berisiko *dropout* sedini mungkin agar dapat memprioritaskan intervensi dan bimbingan khusus?
 
 ### Cakupan Proyek
@@ -35,6 +35,7 @@ pip install -r requirements.txt
 - **Menjalankan Notebook:**
 
 ```bash
+pip install notebook
 jupyter notebook notebook.ipynb
 ```
 
@@ -57,7 +58,7 @@ Komponen utama yang dimonitor pada dashboard meliputi:
    - Kelompok usia terurut (`Age_Group`): **`<=20 tahun` 21,25%**, **`21–25 tahun` 35,63%**, **`26–30 tahun` 59,79%**, dan **`>30 tahun` 53,63%**.
    - Gender (`Gender_Label`): **`Male` 45,05%** *dropout* vs **`Female` 25,10%**.
 4. **Dropout Rate & Jumlah Mahasiswa (`n`) per Program Studi:** Menampilkan persentase *dropout* sekaligus ukuran populasi tiap prodi agar program studi berisiko tinggi dengan `n` besar (*Management (evening)* 50,75% dari `n=268`, *Informatics Engineering* 54,12% dari `n=170`, *Equinculture* 55,32% dari `n=141`) dapat dibedakan dari prodi berpopulasi sangat kecil (*Biofuel Production Technologies* 66,67% dari `n=12`).
-5. **Filter Interaktif:** Filter berdasarkan program studi, gender, waktu kuliah (*Daytime*/*Evening*), status beasiswa, dan kondisi tunggakan.
+5. **Filter Interaktif:** Filter berdasarkan program studi, gender, waktu kuliah (*Daytime*/*Evening*), status beasiswa, dan kondisi tunggakan (pastikan seluruh filter aktif pada dashboard Looker Studio).
 
 ![Dashboard](ivan_jaelani_besti_dicoding-dashboard.png)
 
@@ -94,7 +95,7 @@ Komponen utama yang dimonitor pada dashboard meliputi:
 
 Prototype web Streamlit dapat diakses secara daring melalui Streamlit Community Cloud:
 
-- **Tautan Prototype:** [Streamlit - Prediksi Risiko Dropout Siswa](https://applied-data-science-kvtwfzka7ehhabcx5u57af.streamlit.app/)
+- **Tautan Prototype:** [Streamlit - Prediksi Risiko Dropout Siswa](https://applied-data-science-kjccw8g7fql7rq678sqfoe.streamlit.app/)
 
 Untuk menjalankan secara lokal dari folder submission:
 
@@ -115,12 +116,12 @@ Alur penggunaan prototype:
    - **Kondisi Finansial:** Siswa dengan UKT belum lunas mencatat *dropout rate* **86,55%** vs **24,74%** pada yang lunas; siswa bertunggakan mencatat **62,03%** vs **28,28%**; dan bukan penerima beasiswa mencatat **38,71%** vs **12,19%** pada penerima beasiswa (`Graduate` **75,98%**).
    - **Performa Akademik Semester 1–2:** Siswa `Dropout` rata-rata hanya lulus **2,55 mata kuliah** di Semester 1 (nilai **7,26**) dan turun ke **1,94** di Semester 2 (nilai **5,90**), jauh di bawah `Graduate` (**6,23** / nilai **12,64** dan **6,18** / nilai **12,70**), dengan korelasi terkuat pada kelulusan Semester 2 ($r = -0,6540$) dan nilai Semester 2 ($r = -0,6054$).
    - **Program Studi & Demografi:** *Dropout rate* tertinggi muncul pada *Biofuel Production Technologies* (**66,67%**, `n=12`), *Equinculture* (**55,32%**, `n=141`), *Informatics Engineering* (**54,12%**, `n=170`), dan *Management (evening)* (**50,75%**, `n=268`) dibandingkan *Nursing* (**15,40%**, `n=766`); kelompok usia **26–30 tahun (59,79%)** dan **`>30 tahun` (53,63%)** jauh lebih tinggi daripada `<=20 tahun` (**21,25%**); siswa `Male` (**45,05%**) lebih tinggi daripada `Female` (**25,10%**); serta kelas malam (**42,86%**) lebih tinggi daripada kelas siang (**30,80%**).
-3. **Monitoring Berkala melalui Dashboard:** Dashboard Looker Studio menyatukan KPI status siswa, tren kelulusan dan nilai Semester 1–2, perbandingan faktor finansial, kelompok usia terurut, gender, serta grafik prodi lengkap dengan jumlah populasi (`n`) dan filter interaktif sehingga tim akademik dapat mendeteksi pergeseran performa setiap periode.
+3. **Monitoring Berkala melalui Dashboard:** Dashboard Looker Studio menyatukan KPI status siswa, perbandingan kelulusan dan nilai Semester 1–2, perbandingan faktor finansial, kelompok usia terurut, gender, serta grafik prodi lengkap dengan jumlah populasi (`n`) dan filter interaktif sehingga tim akademik dapat mendeteksi perbedaan performa antar kelompok setiap periode.
 4. **Identifikasi Dini Siswa Aktif (`Enrolled`):** Model `Logistic Regression` dalam `Pipeline` mencapai **Test PR-AUC 0,9740**, **Test ROC-AUC 0,9762**, dan **Recall 0,9507** pada ambang operasional `0,40`. Ketika diterapkan pada **794 siswa `Enrolled`**, model menyaring **375 siswa (47,23%)** berisiko tinggi dan **146 siswa (18,39%)** berisiko sedang sebagai daftar prioritas bimbingan pada prototype Streamlit.
 
 ## Rekomendasi Action Items
 
-1. **[Temuan: Siswa dengan UKT belum lunas memiliki *dropout rate* 86,55% dan siswa bertunggakan 62,03%; simulasi model menunjukkan pelunasan UKT menurunkan rata-rata probabilitas *dropout* pada kelompok belum lunas dari 93,73% menjadi 82,68%]**
+1. **[Temuan: Siswa dengan UKT belum lunas memiliki *dropout rate* 86,55% dan siswa bertunggakan 62,03%; pada simulasi data uji (`n=103` siswa UKT belum lunas), perubahan status menjadi lunas menurunkan rata-rata probabilitas prediksi *dropout* model dari 93,73% menjadi 82,68% (bukan bukti hubungan sebab-akibat)]**
    - **Sasaran:** Seluruh siswa dengan status `Tuition_fees_up_to_date = 0` atau `Debtor = 1` sejak awal semester.
    - **Intervensi & Pelaksana:** Bagian Keuangan dan Kemahasiswaan menghubungi siswa sebelum tenggat KRS untuk menawarkan skema cicilan bertahap, penundaan jatuh tempo terstruktur, atau prioritas beasiswa darurat.
    - **Indikator Keberhasilan:** Penurunan proporsi *dropout* pada kelompok siswa belum lunas/bertunggakan minimal 10 poin persentase pada evaluasi tahun akademik berikutnya dan peningkatan tingkat pelunasan UKT sebelum ujian akhir semester.
